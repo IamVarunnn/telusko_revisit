@@ -13,13 +13,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class OpenAIController {
 
-    private final ChatClient chatClient;
+    private ChatClient chatClient;
+
 
     // Option A: Attach SessionAdvisors directly using the auto-configured SessionService
     public OpenAIController(ChatClient.Builder chatClientBuilder, SessionService sessionService) {
         this.chatClient = chatClientBuilder
                 .defaultAdvisors(SessionAdvisors.builder(sessionService).build())
                 .build();
+
     }
 
     // Option B: If you already defined a @Bean ChatClient in a @Configuration class, use this instead:
@@ -28,9 +30,8 @@ public class OpenAIController {
     // }
 
     @GetMapping("/api/{message}")
-    public ResponseEntity<String> getAnswer(
-            @RequestParam(defaultValue = "default-session") String sessionId,
-            @PathVariable String message) {
+    public ResponseEntity<String> getAnswer(@PathVariable String message,
+                                            @RequestParam(defaultValue = "user1") String sessionId) {
 
         ChatResponse chatResponse = chatClient
                 .prompt(message)
