@@ -2,13 +2,14 @@ package com.varun.SpringAI_App1;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.session.SessionService;
 import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 public class OpenAIController {
@@ -46,5 +47,35 @@ public class OpenAIController {
                 .getText();
 
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/api/recommend")
+    public String recommend(@RequestParam String type, @RequestParam String year, @RequestParam String lang, @RequestParam(defaultValue = "user1") String sessionId){
+
+        String pt = """
+                    I want to watch a {type} movie with good rating,
+                    looking for movies around this {year},
+                    the language iam looking for is {lang},
+                    Suggest oen specific movie and tell me the cast and length of the movie.
+                    
+                    response format should be:
+                    1. Movie Name
+                    2. Basic Plot
+                    3.Cast
+                    4.Length
+                    5.IMDB rating
+                """;
+
+        PromptTemplate promptTemplate = new PromptTemplate(pt);
+        Prompt prompt = promptTemplate.create(Map.of("type", type, "year", year, "lang", lang));
+
+        String response = chatClient
+                .prompt(prompt)
+                .advisors(SessionAdvisors.session(sessionId))
+                .call()
+                .content();
+
+        return response;
+
     }
 }
