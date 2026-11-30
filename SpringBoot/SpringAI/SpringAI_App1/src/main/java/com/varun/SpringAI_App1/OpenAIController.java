@@ -4,8 +4,11 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
+import org.springframework.ai.embedding.Embedding;
+import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.session.SessionService;
 import org.springframework.ai.session.advisor.SessionAdvisors;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,6 +19,8 @@ public class OpenAIController {
 
     private ChatClient chatClient;
 
+    @Autowired
+    private EmbeddingModel embeddingModel;
 
     // Option A: Attach SessionAdvisors directly using the auto-configured SessionService
     public OpenAIController(ChatClient.Builder chatClientBuilder, SessionService sessionService) {
@@ -77,5 +82,11 @@ public class OpenAIController {
 
         return response;
 
+    }
+
+
+    @PostMapping("/api/embedding")
+    public float[] embeddings(@RequestParam String text){
+        return embeddingModel.embed(text);
     }
 }
