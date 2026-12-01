@@ -107,7 +107,13 @@ public class OpenAIController {
             norm2 += Math.pow(embedding2[i], 2);
         }
 
-        return dotProduct / (Math.sqrt(norm1) * Math.sqrt(norm2));
+        return dotProduct * 100 / (Math.sqrt(norm1) * Math.sqrt(norm2));
 
+    }
+
+    @PostMapping("/api/product")
+    public String getProducts(@RequestParam String text){
+
+        return "";
     }
 }
