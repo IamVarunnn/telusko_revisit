@@ -22,9 +22,9 @@ public class DataInitializer {
 
         TextReader textReader = new TextReader("product_details.txt");
         TokenTextSplitter splitter = TokenTextSplitter.builder()
-                .withChunkSize(500)
+                .withChunkSize(100)
                 .withMinChunkSizeChars(30)
-                .withMinChunkLengthToEmbed(20)
+                .withMinChunkLengthToEmbed(5)
                 .withMaxNumChunks(500)
                 .withKeepSeparator(false)
                 .build();

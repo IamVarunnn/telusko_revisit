@@ -1,17 +1,22 @@
 package com.varun.SpringAI_App1;
 
+
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
+import org.springframework.ai.document.Document;
 import org.springframework.ai.embedding.Embedding;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.session.SessionService;
 import org.springframework.ai.session.advisor.SessionAdvisors;
+import org.springframework.ai.vectorstore.SearchRequest;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -21,6 +26,9 @@ public class OpenAIController {
 
     @Autowired
     private EmbeddingModel embeddingModel;
+
+    @Autowired
+    private VectorStore vectorStore;
 
     // Option A: Attach SessionAdvisors directly using the auto-configured SessionService
     public OpenAIController(ChatClient.Builder chatClientBuilder, SessionService sessionService) {
@@ -112,8 +120,10 @@ public class OpenAIController {
     }
 
     @PostMapping("/api/product")
-    public String getProducts(@RequestParam String text){
+    public List<Document> getProducts(@RequestParam String text){
 
-        return "";
+//        return vectorStore.similaritySearch(text);
+
+        return vectorStore.similaritySearch(SearchRequest.builder().query(text).topK(2).build());
     }
 }
