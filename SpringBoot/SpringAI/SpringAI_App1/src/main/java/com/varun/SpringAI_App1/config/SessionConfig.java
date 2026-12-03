@@ -1,6 +1,9 @@
 
-package com.varun.SpringAI_App1;
+package com.varun.SpringAI_App1.config;
 
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.ai.vectorstore.SimpleVectorStore;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -20,4 +23,6 @@ public class SessionConfig {
                 )
                 .build();
     }
+
+
 }

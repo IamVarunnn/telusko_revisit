@@ -1,13 +1,15 @@
 services:
   pgvector:
-    image: 'pgvector/pgvector:pg16'
+    image: pgvector/pgvector:pg16
+    container_name: pgvector
     environment:
-      POSTGRES_DB: springaiDB
+      POSTGRES_DB: telusko
+      POSTGRES_PASSWORD: "1234"
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: 1234
-    labels:
-      - "org.springframework.boot.service-connection-postgres"
     ports:
-      - "5432:5432"
+      - "50689:5432"
+    volumes:
+      - pgvector_data:/var/lib/postgresql/data
 
-
+volumes:
+  pgvector_data:
