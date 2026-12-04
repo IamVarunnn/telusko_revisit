@@ -1,7 +1,9 @@
 package com.varun.SpringAI_App1.controller;
 
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
@@ -16,6 +18,7 @@ import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 
 import java.util.List;
 import java.util.Map;
@@ -127,4 +130,20 @@ public class OpenAIController {
 
         return vectorStore.similaritySearch(SearchRequest.builder().query(text).topK(2).build());
     }
+
+    @PostMapping("/api/ask")
+    public String getAnswerRag(
+            @RequestParam String query,
+            @RequestParam(defaultValue = "user1") String sessionId) {
+
+        return chatClient
+                .prompt()
+                .user(query)
+                .advisors(QuestionAnswerAdvisor.builder(vectorStore).build())
+                .advisors(SessionAdvisors.session(sessionId))
+                .call()
+                .content();
+    }
+
+
 }
