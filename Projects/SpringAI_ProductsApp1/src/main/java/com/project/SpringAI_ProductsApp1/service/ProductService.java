@@ -41,4 +41,8 @@ public class ProductService {
 
         return productRepo.searchProducts(keyword);
     }
+
+    public String generateDescription(String name, String category) {
+        return "Demo Desc";
+    }
 }
