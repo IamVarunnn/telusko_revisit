@@ -47,7 +47,7 @@ public class AudioGenController {
                 .build();
 
 
-        TextToSpeechPrompt prompt = new TextToSpeechPrompt(text, );
+        TextToSpeechPrompt prompt = new TextToSpeechPrompt(text, options);
 
         return speechModel.call(prompt).getResult().getOutput();
     }
