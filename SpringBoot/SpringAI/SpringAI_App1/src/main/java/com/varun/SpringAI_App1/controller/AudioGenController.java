@@ -2,7 +2,9 @@ package com.varun.SpringAI_App1.controller;
 
 import com.openai.models.audio.AudioResponseFormat;
 import org.springframework.ai.audio.transcription.AudioTranscriptionPrompt;
+import org.springframework.ai.audio.tts.TextToSpeechPrompt;
 import org.springframework.ai.openai.OpenAiAudioSpeechModel;
+import org.springframework.ai.openai.OpenAiAudioSpeechOptions;
 import org.springframework.ai.openai.OpenAiAudioTranscriptionModel;
 import org.springframework.ai.openai.OpenAiAudioTranscriptionOptions;
 import org.springframework.web.bind.annotation.*;
@@ -39,7 +41,14 @@ public class AudioGenController {
 
     @PostMapping("/api/tts")
     public byte[] textToSpeech(@RequestParam String text){
+        OpenAiAudioSpeechOptions options = OpenAiAudioSpeechOptions.builder()
+                .speed(1.75)
+                .voice(OpenAiAudioSpeechOptions.Voice.NOVA)
+                .build();
 
-        return speechModel.call(text);
+
+        TextToSpeechPrompt prompt = new TextToSpeechPrompt(text, );
+
+        return speechModel.call(prompt).getResult().getOutput();
     }
 }
