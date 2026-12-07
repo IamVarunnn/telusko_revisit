@@ -4,6 +4,7 @@ import com.project.SpringAI_ProductsApp1.model.Product;
 import com.project.SpringAI_ProductsApp1.repo.ProductRepo;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -15,6 +16,8 @@ import java.util.List;
 public class ProductService {
 
     private final ProductRepo productRepo;
+
+    private final ChatClient chatClient;
 
     public List<Product> getAllProducts() {
         return productRepo.findAll();
@@ -43,6 +46,26 @@ public class ProductService {
     }
 
     public String generateDescription(String name, String category) {
-        return "Demo Desc";
+
+        String prompt = String.format("""
+            Generate a professional and concise product description.
+
+            Product Name: %s
+            Category: %s
+
+            Requirements:
+            - Clearly describe the product.
+            - Highlight its main features and benefits.
+            - Use simple, professional language.
+            - Avoid jargon and unnecessary details.
+            - Do not invent product specifications.
+            - Limit the description to 250 characters maximum.
+            - Return only the description.
+            """, name, category);
+
+        return chatClient.prompt()
+                .user(prompt)
+                .call()
+                .content();
     }
 }
