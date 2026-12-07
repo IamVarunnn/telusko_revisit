@@ -1,10 +1,12 @@
 package com.varun.SpringAI_App1.controller;
 
+import com.varun.SpringAI_App1.model.Movie;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
+import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.ai.converter.ListOutputConverter;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.embedding.EmbeddingModel;
@@ -49,5 +51,25 @@ public class MovieController {
         );
         List<String> movies = opCon.convert(chatClient.prompt(prompt).call().content());
         return movies;
+    }
+
+    @GetMapping("/movie")
+    public Movie getMovieData(@RequestParam String name){
+
+        String message = """
+                    Get me the best movie of {name}
+                    {format}
+                """;
+
+        BeanOutputConverter<Movie> beanCon = new BeanOutputConverter(Movie.class);
+
+        PromptTemplate template = new PromptTemplate(message);
+
+        Prompt prompt = template.create(
+                Map.of("name", name, "format", beanCon.getFormat())
+        );
+
+        Movie movie = beanCon.convert(chatClient.prompt(prompt).call().content());
+        return movie;
     }
 }
