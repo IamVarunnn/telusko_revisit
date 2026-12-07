@@ -19,8 +19,8 @@ public class DataInitializer {
     @Autowired
     private VectorStore vectorStore;
 
-    @PostConstruct
-    public void initData(){
+    //    @PostConstruct
+    public void initData() {
 
         TextReader textReader = new TextReader(new ClassPathResource("product_details.txt"));
 
