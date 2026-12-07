@@ -16,10 +16,12 @@ import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.convert.support.DefaultConversionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map;
 
@@ -71,5 +73,29 @@ public class MovieController {
 
         Movie movie = beanCon.convert(chatClient.prompt(prompt).call().content());
         return movie;
+    }
+
+    @GetMapping("/moviesList")
+    public List<Movie> getMovieList(@RequestParam String name){
+
+        String message = """
+                    Top 5 movies of {name}
+                    {format}
+                """;
+
+        BeanOutputConverter<List<Movie>> beanCon = new BeanOutputConverter(
+                new ParameterizedTypeReference<List<Movie>>() {
+
+                }
+        );
+
+        PromptTemplate template = new PromptTemplate(message);
+
+        Prompt prompt = template.create(
+                Map.of("name", name, "format", beanCon.getFormat())
+        );
+
+        List<Movie> movies = beanCon.convert(chatClient.prompt(prompt).call().content());
+        return movies;
     }
 }
