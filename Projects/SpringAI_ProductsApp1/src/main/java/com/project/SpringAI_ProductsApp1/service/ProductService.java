@@ -5,11 +5,15 @@ import com.project.SpringAI_ProductsApp1.repo.ProductRepo;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.document.Document;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +24,8 @@ public class ProductService {
     private final ChatClient chatClient;
 
     private final AiImageGeneratorService aiImageGeneratorService;
+
+    private final VectorStore vectorStore;
 
     public List<Product> getAllProducts() {
         return productRepo.findAll();
@@ -34,7 +40,39 @@ public class ProductService {
         product.setImageName(image.getOriginalFilename());
         product.setImageType(image.getContentType());
         product.setImageData(image.getBytes());
-        return productRepo.save(product);
+
+
+        Product savedProduct = productRepo.save(product);
+
+        String content = String.format("""
+                
+                Product Name: %s
+                Description: %s
+                Brand: %s
+                Category: %s
+                Price: %.2f
+                Release Date: %s
+                Available: %s
+                Stock: %s
+                """,
+                savedProduct.getName(),
+                savedProduct.getDescription(),
+                savedProduct.getBrand(),
+                savedProduct.getCategory(),
+                savedProduct.getPrice(),
+                savedProduct.getReleaseDate(),
+                savedProduct.isProductAvailable(),
+                savedProduct.getStockQuantity()
+        );
+
+        Document document = new Document(
+                UUID.randomUUID().toString(),
+                content,
+                Map.of("productId", String.valueOf(savedProduct.getId()))
+        );
+
+        vectorStore.add(List.of(document));
+        return savedProduct;
     }
 
     public void deleteProductById(int productId) {

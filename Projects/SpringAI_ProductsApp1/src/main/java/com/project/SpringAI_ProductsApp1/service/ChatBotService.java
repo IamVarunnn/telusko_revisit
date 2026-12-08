@@ -1,6 +1,7 @@
 package com.project.SpringAI_ProductsApp1.service;
 
 import lombok.AllArgsConstructor;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
@@ -22,6 +23,8 @@ public class ChatBotService {
 
     private final VectorStore vectorStore;
 
+    private final ChatClient chatClient;
+
     public String getBotResponse(String userQuery) {
 
         try {
@@ -42,10 +45,11 @@ public class ChatBotService {
                     .variables(variables)
                     .build();
 
+            return chatClient.prompt(promptTemplate.create()).call().content();
+
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            return "Bot Failed " + e.getMessage();
         }
-        return "";
     }
 
     private String fetchSemanticContext(String userQuery) {
