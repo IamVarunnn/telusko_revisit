@@ -1,7 +1,9 @@
 package com.project.SpringAI_ProductsApp1.service;
 
 import com.project.SpringAI_ProductsApp1.model.Product;
+import com.project.SpringAI_ProductsApp1.repo.OrderItemRepo;
 import com.project.SpringAI_ProductsApp1.repo.ProductRepo;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
@@ -24,6 +26,8 @@ public class ProductService {
     private final ChatClient chatClient;
 
     private final AiImageGeneratorService aiImageGeneratorService;
+
+    private final OrderItemRepo orderItemRepo;
 
     private final VectorStore vectorStore;
 
@@ -75,9 +79,15 @@ public class ProductService {
         return savedProduct;
     }
 
+    @Transactional
     public void deleteProductById(int productId) {
 
-        productRepo.deleteById(productId);
+        Product product = productRepo.findById(productId)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
+
+        orderItemRepo.deleteByProduct(product);
+
+        productRepo.delete(product);
     }
 
     public List<Product> searchProducts(String keyword) {

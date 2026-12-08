@@ -11,6 +11,8 @@ import com.project.SpringAI_ProductsApp1.repo.OrderRepo;
 import com.project.SpringAI_ProductsApp1.repo.ProductRepo;
 import lombok.RequiredArgsConstructor;
 import org.aspectj.weaver.ast.Or;
+import org.springframework.ai.document.Document;
+import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -29,6 +32,8 @@ public class OrderService {
     private final ProductRepo productRepo;
 
     private final OrderRepo orderRepo;
+
+    private final VectorStore vectorStore;
 
     public OrderResponse placeOrder(OrderRequest orderRequest) {
 
@@ -48,6 +53,41 @@ public class OrderService {
 
             product.setStockQuantity(product.getStockQuantity() - itemRequest.quantity());
 
+            productRepo.save(product);
+
+            String filter = String.format("productId == %s", String.valueOf(product.getId()));
+
+            vectorStore.delete(filter);
+
+            String updatedContent = String.format("""
+                
+                Product Name: %s
+                Description: %s
+                Brand: %s
+                Category: %s
+                Price: %.2f
+                Release Date: %s
+                Available: %s
+                Stock: %s
+                """,
+                    product.getName(),
+                    product.getDescription(),
+                    product.getBrand(),
+                    product.getCategory(),
+                    product.getPrice(),
+                    product.getReleaseDate(),
+                    product.isProductAvailable(),
+                    product.getStockQuantity()
+            );
+
+            Document updatedDoc = new Document(
+                    UUID.randomUUID().toString(),
+                    updatedContent,
+                    Map.of("productId", String.valueOf(product.getId()))
+            );
+
+            vectorStore.add(List.of(updatedDoc));
+
             OrderItem orderItem = OrderItem.builder()
                     .product(product)
                     .quantity(itemRequest.quantity())
@@ -60,6 +100,29 @@ public class OrderService {
 
         order.setOrderItems(orderItems);
         Order savedOrder =  orderRepo.save(order);
+
+        StringBuilder content = new StringBuilder();
+        content.append("Order Summary: \n");
+        content.append("Order  ID: ").append(savedOrder.getOrderId()).append("\n");
+        content.append("Customer: ").append(savedOrder.getCustomerName()).append("\n");
+        content.append("Email: ").append(savedOrder.getEmail()).append("\n");
+        content.append("Date: ").append(savedOrder.getOrderDate()).append("\n");
+        content.append("Status: ").append(savedOrder.getStatus()).append("\n");
+        content.append("Products: \n");
+
+        Document document = new Document(
+                UUID.randomUUID().toString(),
+                content.toString(),
+                Map.of("orderId", savedOrder.getOrderId())
+        );
+
+        for(OrderItem orderItem : savedOrder.getOrderItems()) {
+            content.append("- ").append(orderItem.getProduct().getName())
+                    .append(" x ").append(orderItem.getQuantity())
+                    .append(" = ").append(orderItem.getTotalPrice()).append("\n");
+        }
+
+        vectorStore.add(List.of(document));
 
         List<OrderItemResponse> itemResponses = new ArrayList<>();
 
