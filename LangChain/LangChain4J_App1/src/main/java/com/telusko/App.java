@@ -12,6 +12,8 @@ import com.openai.models.responses.ResponseFormatTextJsonSchemaConfig;
 import com.openai.core.JsonValue;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
+import dev.langchain4j.service.AiServices;
+import dev.langchain4j.service.SystemMessage;
 
 import java.util.List;
 import java.util.Map;
@@ -20,6 +22,12 @@ import java.util.Arrays;
 import java.util.ArrayList;
 
 public class App {
+
+    interface Assistant{
+        @SystemMessage("Talk like a 5 year old")
+        String chat(String userMessage);
+    }
+
     public static void main(String[] args) {
 
 
@@ -30,7 +38,12 @@ public class App {
                 .maxTokens(500)
                 .build();
 
-        String response = model.chat("Say Hello");
+
+        Assistant assistant = AiServices.builder(Assistant.class)
+                .chatModel(model)
+                .build();
+
+        String response = assistant.chat("Meaning of life in single word");
         System.out.println(response);
 
 
