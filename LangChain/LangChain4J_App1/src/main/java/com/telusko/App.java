@@ -1,5 +1,6 @@
 package com.telusko;
 
+import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import dev.langchain4j.service.AiServices;
@@ -7,24 +8,13 @@ import dev.langchain4j.service.SystemMessage;
 
 
 import java.util.List;
+import java.util.Scanner;
 
 
 public class App {
 
-    record Step(
-            String explanation,
-            String output)
-    {}
-
-
-    record MathSolution(
-            List<Step> steps,
-            String finalAnswer
-    ){}
-
-    interface MathTutor{
-        @SystemMessage("You are a helpful math tutor. Guide the user throught the solution step by step")
-        MathSolution solve(String equation);
+    interface Assistance{
+        String chat(String userMessage);
     }
 
     public static void main(String[] args) {
@@ -38,21 +28,26 @@ public class App {
                 .build();
 
 
-        MathTutor mathTutor = AiServices.builder(MathTutor.class)
+        Assistance assistance = AiServices.builder(Assistance.class)
                 .chatModel(model)
+                .chatMemory(MessageWindowChatMemory.withMaxMessages(19))
                 .build();
 
-        MathSolution solution = mathTutor.solve("How can i solve 8x + 8 = -24?");
 
-        for(Step step : solution.steps){
-            System.out.println("Explanation: " + step.explanation);
-            System.out.println("Output " + step.output);
-            System.out.println();
+        Scanner sc = new Scanner(System.in);
+        System.out.println("Chat Started!");
+
+        while (true){
+
+            System.out.print("\nYou: ");
+            String user = sc.nextLine();
+            if("exit".equalsIgnoreCase(user)){
+                break;
+            }
+
+            String reply = assistance.chat(user);
+            System.out.println("AI : " + reply);
         }
-        System.out.println("Final Ans :" +solution.finalAnswer);
-
-
-        System.out.println(solution.finalAnswer);
 
 
     }
