@@ -11,15 +11,20 @@ import java.util.List;
 
 public class App {
 
-    record Event(
-            String name,
-            String date,
-            List<String> participants
+    record Step(
+            String explanation,
+            String output)
+    {}
+
+
+    record MathSolution(
+            List<Step> steps,
+            String finalAnswer
     ){}
 
-    interface EventExtractor{
-        @SystemMessage("Extract the event information")
-        Event extractEvent(String userMessage);
+    interface MathTutor{
+        @SystemMessage("You are a helpful math tutor. Guide the user throught the solution step by step")
+        MathSolution solve(String equation);
     }
 
     public static void main(String[] args) {
@@ -33,14 +38,21 @@ public class App {
                 .build();
 
 
-        EventExtractor assistant = AiServices.builder(EventExtractor.class)
+        MathTutor mathTutor = AiServices.builder(MathTutor.class)
                 .chatModel(model)
                 .build();
 
-        Event event = assistant.extractEvent("Arjun has birthday on 29 Feb");
-        System.out.println("Event Name : " + event.name);
-        System.out.println("Event Date : " + event.date);
-        System.out.println("Event Participants " + event.participants);
+        MathSolution solution = mathTutor.solve("How can i solve 8x + 8 = -24?");
+
+        for(Step step : solution.steps){
+            System.out.println("Explanation: " + step.explanation);
+            System.out.println("Output " + step.output);
+            System.out.println();
+        }
+        System.out.println("Final Ans :" +solution.finalAnswer);
+
+
+        System.out.println(solution.finalAnswer);
 
 
     }
