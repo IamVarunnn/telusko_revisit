@@ -20,4 +20,9 @@ public class QuestionService {
     public List<Question> getQuestionsByCategory(String category) {
         return repo.findByCategory(category);
     }
+
+    public String addQuestion(Question question) {
+        repo.save(question);
+        return "Success";
+    }
 }
