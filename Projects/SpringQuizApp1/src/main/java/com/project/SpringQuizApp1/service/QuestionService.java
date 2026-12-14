@@ -27,12 +27,24 @@ public class QuestionService {
         return new ResponseEntity<>(new ArrayList<>(), HttpStatus.BAD_REQUEST);
     }
 
-    public List<Question> getQuestionsByCategory(String category) {
-        return repo.findByCategory(category);
+    public ResponseEntity<List<Question>> getQuestionsByCategory(String category) {
+        try {
+            return new ResponseEntity<>(repo.findByCategory(category), HttpStatus.OK);
+        }
+        catch (Exception e){
+            e.fillInStackTrace();
+        }
+        return new ResponseEntity<>(new ArrayList<>(), HttpStatus.BAD_REQUEST);
     }
 
-    public String addQuestion(Question question) {
-        repo.save(question);
-        return "Success";
+    public ResponseEntity<String> addQuestion(Question question) {
+        try {
+            repo.save(question);
+            return new ResponseEntity<>("Success", HttpStatus.CREATED);
+        }
+        catch (Exception e){
+            e.fillInStackTrace();
+        }
+        return new ResponseEntity<>("Failed", HttpStatus.BAD_REQUEST);
     }
 }
