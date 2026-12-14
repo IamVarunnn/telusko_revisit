@@ -3,8 +3,11 @@ package com.project.SpringQuizApp1.service;
 import com.project.SpringQuizApp1.model.Question;
 import com.project.SpringQuizApp1.repository.QuestionRepo;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -13,8 +16,15 @@ public class QuestionService {
 
     private final QuestionRepo repo;
 
-    public List<Question> getAllQuestions() {
-        return repo.findAll();
+    public ResponseEntity<List<Question>> getAllQuestions() {
+
+        try {
+            return new ResponseEntity<>(repo.findAll(), HttpStatus.OK);
+        }
+        catch (Exception e){
+            e.fillInStackTrace();
+        }
+        return new ResponseEntity<>(new ArrayList<>(), HttpStatus.BAD_REQUEST);
     }
 
     public List<Question> getQuestionsByCategory(String category) {
