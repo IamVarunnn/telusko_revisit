@@ -1,6 +1,8 @@
 package com.micro.SpringQuestionService1.controller;
 
 import com.micro.SpringQuestionService1.model.Question;
+import com.micro.SpringQuestionService1.model.QuestionWrapper;
+import com.micro.SpringQuestionService1.model.RightResponse;
 import com.micro.SpringQuestionService1.service.QuestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -30,5 +32,22 @@ public class QuestionController {
     public ResponseEntity<String> addQuestion(@RequestBody Question question){
         return questionService.addQuestion(question);
 
+    }
+
+    @GetMapping("generate")
+    public ResponseEntity<List<Integer>> getQuestionsForQuiz(@RequestParam String categoryName, @RequestParam Integer numQuestions){
+        return questionService.getQuestionsForQuiz(categoryName, numQuestions);
+    }
+
+    @PostMapping("getQuestions")
+    public ResponseEntity<List<QuestionWrapper>> getQuestionsFromId(@RequestBody List<Integer> questionIds){
+
+        return questionService.getQuestionsFromId(questionIds);
+    }
+
+    @PostMapping("getScore")
+    public ResponseEntity<Integer> getScore(@RequestBody List<RightResponse> responses){
+
+        return questionService.getScore(responses);
     }
 }
