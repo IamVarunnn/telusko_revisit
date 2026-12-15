@@ -5,6 +5,7 @@ import com.micro.SpringQuestionService1.model.QuestionWrapper;
 import com.micro.SpringQuestionService1.model.RightResponse;
 import com.micro.SpringQuestionService1.service.QuestionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +18,7 @@ import java.util.List;
 public class QuestionController {
 
     private final QuestionService questionService;
+    private final Environment environment;
 
     @GetMapping("allQuestions")
     public ResponseEntity<List<Question>> getAllQuestions(){
@@ -41,13 +43,13 @@ public class QuestionController {
 
     @PostMapping("getQuestions")
     public ResponseEntity<List<QuestionWrapper>> getQuestionsFromId(@RequestBody List<Integer> questionIds){
-
+        System.out.println(environment.getProperty("local.server.port"));
         return questionService.getQuestionsFromId(questionIds);
     }
 
     @PostMapping("getScore")
     public ResponseEntity<Integer> getScore(@RequestBody List<RightResponse> responses){
-
+        System.out.println(environment.getProperty("local.server.port"));
         return questionService.getScore(responses);
     }
 }
